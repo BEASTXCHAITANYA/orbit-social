@@ -2,8 +2,8 @@
 
 A mini social post application: create an account, post text or photos, and like and comment on everyone's posts. Built for the 3W Full Stack Internship assignment, with a UI inspired by TaskPlanet.
 
-**Live app:** _add Vercel link_
-**API:** _add Render link_
+**Live app:** https://orbit-social-pied-gamma.vercel.app
+**API:** https://orbit-social-api-qhk7.onrender.com
 
 ## Features
 
