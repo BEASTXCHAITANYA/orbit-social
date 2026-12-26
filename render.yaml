@@ -1,0 +1,19 @@
+# Render blueprint: New > Blueprint, then pick this repository.
+services:
+  - type: web
+    name: social-post-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false # Render asks for this value
+      - key: CLIENT_URL
+        sync: false
