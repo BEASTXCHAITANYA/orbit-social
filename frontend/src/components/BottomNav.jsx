@@ -8,7 +8,7 @@ function NavItem({ icon, label, active, onClick }) {
     <ButtonBase
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
-      sx={{ flex: 1, height: 60, flexDirection: 'column', fontSize: 12, fontWeight: 700, opacity: active ? 1 : 0.8 }}
+      sx={{ flex: 1, height: 60, flexDirection: 'column', fontSize: 13, fontWeight: 700, opacity: active ? 1 : 0.85, '&.Mui-focusVisible': { outlineColor: '#fff', outlineOffset: -4 } }}
     >
       {icon}
       {label}
@@ -16,7 +16,7 @@ function NavItem({ icon, label, active, onClick }) {
   );
 }
 
-/** Phone navigation: a blue bar with a raised centre button, as in TaskPlanet. */
+/** Phone navigation: TaskPlanet's blue bar, with a raised button for new posts. */
 export default function BottomNav({ view, onHome, onCreate, onMine }) {
   return (
     <Box
@@ -29,7 +29,6 @@ export default function BottomNav({ view, onHome, onCreate, onMine }) {
         zIndex: 'appBar',
         color: '#fff',
         bgcolor: 'primary.main',
-        borderRadius: '18px 18px 0 0',
         pb: 'env(safe-area-inset-bottom)',
       }}
     >

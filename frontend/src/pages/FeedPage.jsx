@@ -12,11 +12,11 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useFeed } from '../hooks/useFeed.js';
 
 const TABS = [
-  { value: 'latest', label: 'All posts' },
-  { value: 'likes', label: 'Most liked' },
-  { value: 'comments', label: 'Most commented' },
+  { value: 'latest', label: 'All Posts' },
+  { value: 'likes', label: 'Most Liked' },
+  { value: 'comments', label: 'Most Commented' },
 ];
-const MINE = { value: 'mine', label: 'My posts' };
+const MINE = { value: 'mine', label: 'My Posts' };
 
 export default function FeedPage() {
   const { user, restoring } = useAuth();
@@ -63,13 +63,22 @@ export default function FeedPage() {
 
   return (
     <>
+      <Button
+        href="#feed"
+        variant="contained"
+        sx={{ position: 'fixed', top: 8, left: 8, zIndex: 'tooltip', transform: 'translateY(-80px)', '&:focus': { transform: 'none' } }}
+      >
+        Skip to posts
+      </Button>
       <AppHeader />
       <Box
         component="main"
-        sx={{ maxWidth: 640, mx: 'auto', px: 2, pt: 2, pb: { xs: 13, sm: 5 }, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 2 }}
+        sx={{ maxWidth: 560, mx: 'auto', px: { xs: 1.5, sm: 0 }, pt: 2, pb: { xs: 13, sm: 5 }, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 2 }}
       >
         {user && <PostComposer inputRef={composer} onCreated={onCreated} />}
-        <FeedTabs tabs={tabs} value={view} onChange={changeView} />
+        <Box id="feed" tabIndex={-1} sx={{ scrollMarginTop: 72, outline: 0, minWidth: 0 }}>
+          <FeedTabs tabs={tabs} value={view} onChange={changeView} />
+        </Box>
 
         {slow && <Alert severity="info">Waking up the server. The first load can take up to a minute.</Alert>}
 

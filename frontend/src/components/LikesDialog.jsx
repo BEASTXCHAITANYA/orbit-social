@@ -1,4 +1,5 @@
-import { Box, Dialog, DialogContent, DialogTitle, Skeleton, Typography } from '@mui/material';
+import CloseRounded from '@mui/icons-material/CloseRounded';
+import { Box, Dialog, DialogContent, DialogTitle, IconButton, Skeleton, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { api } from '../api/client.js';
 import { useNotify } from '../context/NotifyContext.jsx';
@@ -28,7 +29,10 @@ export default function LikesDialog({ postId, onClose }) {
 
   return (
     <Dialog open onClose={onClose} fullWidth maxWidth="xs">
-      <DialogTitle sx={{ fontWeight: 800 }}>Liked by</DialogTitle>
+      <DialogTitle sx={{ fontWeight: 700 }}>Liked by</DialogTitle>
+      <IconButton onClick={onClose} aria-label="Close" sx={{ position: 'absolute', top: 10, right: 10 }}>
+        <CloseRounded />
+      </IconButton>
       <DialogContent sx={{ display: 'grid', gap: 1.5 }}>
         {!data && <Skeleton variant="rounded" height={40} />}
         {data?.likes.map((like) => (

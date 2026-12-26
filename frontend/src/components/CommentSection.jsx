@@ -10,7 +10,7 @@ function Comment({ comment }) {
   return (
     <Box sx={{ display: 'flex', gap: 1.25, opacity: comment.pending ? 0.6 : 1 }}>
       <UserAvatar username={comment.username} size={32} />
-      <Box sx={{ bgcolor: 'background.default', borderRadius: 1, px: 1.5, py: 1, minWidth: 0 }}>
+      <Box sx={{ bgcolor: '#f1f3f7', borderRadius: 1, px: 1.5, py: 1, minWidth: 0 }}>
         <Typography sx={{ fontSize: 14, fontWeight: 800 }}>
           {comment.username}
           <Box component="span" sx={{ ml: 1, fontWeight: 500, color: 'text.secondary' }}>
@@ -80,7 +80,7 @@ export default function CommentSection({ post, user, onCountChange, onLoginNeede
   };
 
   return (
-    <Box sx={{ px: 2, pb: 2, display: 'grid', gap: 1.5 }}>
+    <Box sx={{ px: 1.5, pb: 1.5, display: 'grid', gap: 1.5 }}>
       {hasMore && (
         <Button size="small" loading={loading} onClick={() => load(comments.length)} sx={{ justifySelf: 'start' }}>
           View older comments
@@ -99,6 +99,7 @@ export default function CommentSection({ post, user, onCountChange, onLoginNeede
         >
           <InputBase
             fullWidth
+            sx={{ minHeight: 44 }}
             value={text}
             onChange={(event) => setText(event.target.value)}
             placeholder="Add a comment"

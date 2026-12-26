@@ -14,7 +14,7 @@ export default function AppHeader() {
       elevation={0}
       sx={{ bgcolor: 'background.paper', color: 'text.primary', borderBottom: 1, borderColor: 'divider' }}
     >
-      <Toolbar sx={{ width: '100%', maxWidth: 640, mx: 'auto', gap: 1.25, px: 2 }}>
+      <Toolbar sx={{ width: '100%', maxWidth: 560, mx: 'auto', gap: 1.25, px: { xs: 1.5, sm: 0 } }}>
         <Logo />
         <Typography variant="h1" sx={{ flexGrow: 1 }}>
           Social

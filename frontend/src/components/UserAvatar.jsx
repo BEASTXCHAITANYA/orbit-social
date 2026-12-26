@@ -1,6 +1,6 @@
 import { Avatar } from '@mui/material';
 
-const COLORS = ['#2457d6', '#c2410c', '#0f766e', '#7e3ab8', '#b4235a', '#3f6212'];
+const COLORS = ['#0b6fee', '#c2410c', '#0f766e', '#7e3ab8', '#b4235a', '#3f6212'];
 
 /** Initial on a colour derived from the username, so each person keeps theirs. */
 export default function UserAvatar({ username, size = 42 }) {

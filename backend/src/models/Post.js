@@ -24,7 +24,7 @@ const postSchema = new mongoose.Schema(
       username: { type: String, required: true },
     },
     text: { type: String, default: '' },
-    image: { data: Buffer, contentType: String },
+    image: { data: Buffer, contentType: String, width: Number, height: Number },
     likes: [likeSchema],
     comments: [commentSchema],
     // Kept in step with the arrays by atomic updates; needed for indexed sorting.

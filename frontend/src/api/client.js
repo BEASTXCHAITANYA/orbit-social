@@ -55,7 +55,11 @@ export const api = {
   createPost: ({ text, image }) => {
     const form = new FormData();
     if (text) form.set('text', text);
-    if (image) form.set('image', image);
+    if (image) {
+      form.set('width', image.width);
+      form.set('height', image.height);
+      form.set('image', image.file);
+    }
     return request('/posts', { method: 'POST', body: form });
   },
   deletePost: (id) => request(`/posts/${id}`, { method: 'DELETE' }),

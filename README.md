@@ -14,7 +14,9 @@ A mini social post application: create an account, post text or photos, and like
 - See the usernames of everyone who liked or commented
 - Sort by newest, most liked or most commented, or show only your own posts
 - Infinite scroll backed by cursor pagination
+- Emoji picker and highlighted hashtags
 - Responsive layout for phones and desktops
+- Accessible: keyboard focus outlines, 44 px tap targets, readable contrast, reduced-motion support
 
 ## Tech stack
 

@@ -49,7 +49,11 @@ export default function AuthPage({ mode }) {
     event.preventDefault();
     const found = validate(form, isSignup);
     setErrors(found);
-    if (Object.keys(found).length) return;
+    const [firstInvalid] = Object.keys(found);
+    if (firstInvalid) {
+      event.currentTarget.elements[firstInvalid].focus();
+      return;
+    }
 
     setBusy(true);
     try {

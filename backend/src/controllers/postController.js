@@ -13,6 +13,9 @@ const toFeedItem = (post, likedByMe) => ({
   author: post.author,
   text: post.text,
   imageUrl: post.image?.contentType ? `/api/posts/${post._id}/image` : null,
+  // Sent by the browser and used only to reserve space, so older posts may lack it.
+  imageWidth: post.image?.width ?? null,
+  imageHeight: post.image?.height ?? null,
   likesCount: post.likesCount,
   commentsCount: post.commentsCount,
   likedByMe,
@@ -66,7 +69,12 @@ export async function createPost(req, res) {
   if (req.file) {
     const contentType = detectImageType(req.file.buffer);
     if (!contentType) throw new HttpError(400, 'Use a JPEG, PNG, WebP or GIF image.');
-    image = { data: req.file.buffer, contentType };
+    image = {
+      data: req.file.buffer,
+      contentType,
+      width: clampInt(req.body.width, undefined, 1, 10000),
+      height: clampInt(req.body.height, undefined, 1, 10000),
+    };
   }
 
   const post = await Post.create({ author: req.user, text, image });

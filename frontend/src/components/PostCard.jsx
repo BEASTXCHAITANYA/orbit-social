@@ -2,21 +2,27 @@ import ChatBubbleOutlineRounded from '@mui/icons-material/ChatBubbleOutlineRound
 import DeleteOutlineRounded from '@mui/icons-material/DeleteOutlineRounded';
 import FavoriteBorderRounded from '@mui/icons-material/FavoriteBorderRounded';
 import FavoriteRounded from '@mui/icons-material/FavoriteRounded';
+import PeopleOutlineRounded from '@mui/icons-material/PeopleOutlineRounded';
 import { Box, Button, Card, Collapse, IconButton, Tooltip, Typography } from '@mui/material';
 import { memo, useCallback, useRef, useState } from 'react';
 import { api, assetUrl } from '../api/client.js';
 import { useNotify } from '../context/NotifyContext.jsx';
-import { timeAgo } from '../utils/time.js';
+import { fullDate } from '../utils/time.js';
 import CommentSection from './CommentSection.jsx';
+import ConfirmDialog from './ConfirmDialog.jsx';
 import LikesDialog from './LikesDialog.jsx';
+import PostText from './PostText.jsx';
 import UserAvatar from './UserAvatar.jsx';
 
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+const actionStyle = { color: 'text.secondary', fontSize: 15, minWidth: 0, px: 1 };
 
 function PostCard({ post, user, onUpdate, onRemove, onLoginNeeded }) {
   const notify = useNotify();
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [likesOpen, setLikesOpen] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const likePending = useRef(false);
   const closeLikes = useCallback(() => setLikesOpen(false), []);
 
@@ -40,81 +46,84 @@ function PostCard({ post, user, onUpdate, onRemove, onLoginNeeded }) {
   };
 
   const remove = async () => {
-    if (!window.confirm('Delete this post? This cannot be undone.')) return;
+    setDeleting(true);
     try {
       await api.deletePost(post._id);
       onRemove(post._id);
+      notify('Post deleted.', 'success');
     } catch (error) {
+      setDeleting(false);
+      setConfirming(false);
       notify(error.message);
     }
   };
 
   return (
     <Card component="article" aria-label={`Post by ${post.author.username}`}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, p: 2, pb: 1.25 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, p: 1.5, pb: 1.25 }}>
         <UserAvatar username={post.author.username} />
         <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-          <Typography noWrap sx={{ fontWeight: 800, lineHeight: 1.25 }}>
+          <Typography component="h2" noWrap sx={{ fontWeight: 700, lineHeight: 1.25 }}>
             {post.author.username}
           </Typography>
           <Typography
             component="time"
             dateTime={post.createdAt}
-            title={new Date(post.createdAt).toLocaleString()}
             sx={{ fontSize: 13, color: 'text.secondary' }}
           >
-            {timeAgo(post.createdAt)}
+            {fullDate(post.createdAt)}
           </Typography>
         </Box>
         {user?._id === post.author._id && (
           <Tooltip title="Delete post">
-            <IconButton onClick={remove} aria-label="Delete post">
+            <IconButton onClick={() => setConfirming(true)} aria-label="Delete post">
               <DeleteOutlineRounded />
             </IconButton>
           </Tooltip>
         )}
       </Box>
 
-      {post.text && (
-        <Typography sx={{ px: 2, pb: 1.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
-          {post.text}
-        </Typography>
-      )}
+      {post.text && <PostText text={post.text} />}
       {post.imageUrl && (
         <Box
           component="img"
           src={assetUrl(post.imageUrl)}
           alt={`Shared by ${post.author.username}`}
           loading="lazy"
-          sx={{ display: 'block', width: '100%', minHeight: 160, maxHeight: 520, objectFit: 'contain', bgcolor: 'background.default' }}
+          // Known dimensions let the browser reserve space, so the feed does not jump.
+          width={post.imageWidth ?? undefined}
+          height={post.imageHeight ?? undefined}
+          sx={{ display: 'block', width: 'calc(100% - 24px)', height: 'auto', mx: 1.5, mb: 1.25, minHeight: 160, maxHeight: 520, objectFit: 'contain', bgcolor: '#f1f3f7', borderRadius: 1 }}
         />
       )}
 
-      <Box sx={{ display: 'flex', gap: 0.5, px: 1, py: 0.75 }}>
-        <Tooltip title={post.likedByMe ? 'Unlike' : 'Like'}>
-          <IconButton
-            onClick={toggleLike}
-            aria-label="Like"
-            aria-pressed={post.likedByMe}
-            sx={{ color: post.likedByMe ? 'secondary.main' : 'text.secondary' }}
-          >
-            {post.likedByMe ? <FavoriteRounded /> : <FavoriteBorderRounded />}
-          </IconButton>
-        </Tooltip>
+      {/* Three evenly spread actions under a thin line, as on TaskPlanet. */}
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', mx: 1.5, py: 0.5, borderTop: 1, borderColor: 'divider' }}>
         <Button
-          onClick={() => setLikesOpen(true)}
-          disabled={!post.likesCount}
-          sx={{ color: 'text.primary', minWidth: 0, px: 1, '&.Mui-disabled': { color: 'text.secondary' } }}
+          onClick={toggleLike}
+          aria-label={`Like, ${plural(post.likesCount, 'like')}`}
+          aria-pressed={post.likedByMe}
+          startIcon={post.likedByMe ? <FavoriteRounded /> : <FavoriteBorderRounded />}
+          sx={{ ...actionStyle, color: post.likedByMe ? 'secondary.main' : 'text.secondary' }}
         >
-          {plural(post.likesCount, 'like')}
+          {post.likesCount}
         </Button>
         <Button
           onClick={() => setCommentsOpen((open) => !open)}
+          aria-label={`Comments, ${plural(post.commentsCount, 'comment')}`}
           aria-expanded={commentsOpen}
           startIcon={<ChatBubbleOutlineRounded />}
-          sx={{ color: 'text.primary', px: 1.5 }}
+          sx={actionStyle}
         >
-          {plural(post.commentsCount, 'comment')}
+          {post.commentsCount}
+        </Button>
+        <Button
+          onClick={() => setLikesOpen(true)}
+          disabled={!post.likesCount}
+          startIcon={<PeopleOutlineRounded />}
+          sx={actionStyle}
+        >
+          Liked by
         </Button>
       </Box>
 
@@ -126,6 +135,16 @@ function PostCard({ post, user, onUpdate, onRemove, onLoginNeeded }) {
           onCountChange={(commentsCount) => onUpdate(post._id, { commentsCount })}
         />
       </Collapse>
+      {confirming && (
+        <ConfirmDialog
+          title="Delete this post?"
+          message="Its likes and comments will be deleted too. This cannot be undone."
+          action="Delete"
+          busy={deleting}
+          onConfirm={remove}
+          onClose={() => setConfirming(false)}
+        />
+      )}
       {likesOpen && <LikesDialog postId={post._id} onClose={closeLikes} />}
     </Card>
   );

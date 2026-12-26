@@ -1,11 +1,11 @@
 import CloseRounded from '@mui/icons-material/CloseRounded';
-import PhotoCameraRounded from '@mui/icons-material/PhotoCameraRounded';
-import SendRounded from '@mui/icons-material/SendRounded';
-import { Box, Button, Card, IconButton, InputBase, Typography } from '@mui/material';
+import ImageOutlined from '@mui/icons-material/ImageOutlined';
+import { Box, Button, Card, IconButton, InputBase, Tooltip, Typography } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../api/client.js';
 import { useNotify } from '../context/NotifyContext.jsx';
 import { prepareImage } from '../utils/image.js';
+import EmojiButton from './EmojiButton.jsx';
 
 const MAX_LENGTH = 1000;
 
@@ -14,7 +14,7 @@ export default function PostComposer({ inputRef, onCreated }) {
   const notify = useNotify();
   const fileInput = useRef(null);
   const [text, setText] = useState('');
-  const [image, setImage] = useState(null); // { file, preview }
+  const [image, setImage] = useState(null); // { file, width, height, preview }
   const [busy, setBusy] = useState(false);
 
   // Frees the preview's memory when it is replaced, removed or unmounted.
@@ -26,17 +26,26 @@ export default function PostComposer({ inputRef, onCreated }) {
     if (!file) return;
     try {
       const ready = await prepareImage(file);
-      setImage({ file: ready, preview: URL.createObjectURL(ready) });
+      setImage({ ...ready, preview: URL.createObjectURL(ready.file) });
     } catch (error) {
       notify(error.message);
     }
+  };
+
+  // Inserts at the cursor, like typing would.
+  const addEmoji = (emoji) => {
+    const { selectionStart, selectionEnd } = inputRef.current;
+    setText((current) => {
+      const next = current.slice(0, selectionStart) + emoji + current.slice(selectionEnd);
+      return next.length <= MAX_LENGTH ? next : current;
+    });
   };
 
   const submit = async (event) => {
     event.preventDefault();
     setBusy(true);
     try {
-      const { post } = await api.createPost({ text: text.trim(), image: image?.file });
+      const { post } = await api.createPost({ text: text.trim(), image });
       setText('');
       setImage(null);
       onCreated(post);
@@ -50,8 +59,10 @@ export default function PostComposer({ inputRef, onCreated }) {
   const remaining = MAX_LENGTH - text.length;
 
   return (
-    <Card component="form" onSubmit={submit} sx={{ p: 2 }}>
-      <Typography variant="h2">Create post</Typography>
+    <Card component="form" onSubmit={submit} sx={{ p: 1.5 }}>
+      <Typography component="h2" sx={{ fontSize: 24 }}>
+        Create Post
+      </Typography>
       <InputBase
         inputRef={inputRef}
         multiline
@@ -71,7 +82,7 @@ export default function PostComposer({ inputRef, onCreated }) {
             component="img"
             src={image.preview}
             alt="Selected"
-            sx={{ display: 'block', width: '100%', maxHeight: 320, objectFit: 'contain', bgcolor: 'background.default', borderRadius: 1 }}
+            sx={{ display: 'block', width: '100%', maxHeight: 320, objectFit: 'contain', bgcolor: '#f1f3f7', borderRadius: 1 }}
           />
           <IconButton
             aria-label="Remove image"
@@ -83,21 +94,27 @@ export default function PostComposer({ inputRef, onCreated }) {
         </Box>
       )}
 
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, borderTop: 1, borderColor: 'divider', pt: 1.5 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.25, borderTop: 1, borderColor: 'divider', pt: 1 }}>
         <input ref={fileInput} type="file" accept="image/*" hidden onChange={chooseImage} />
-        <Button startIcon={<PhotoCameraRounded />} onClick={() => fileInput.current.click()} disabled={busy}>
-          {image ? 'Change photo' : 'Photo'}
-        </Button>
-        <Typography variant="body2" sx={{ ml: 'auto', color: 'text.secondary' }}>
+        <Tooltip title={image ? 'Change photo' : 'Add photo'}>
+          <IconButton
+            color="primary"
+            aria-label={image ? 'Change photo' : 'Add photo'}
+            onClick={() => fileInput.current.click()}
+          >
+            <ImageOutlined />
+          </IconButton>
+        </Tooltip>
+        <EmojiButton onPick={addEmoji} />
+        <Typography variant="body2" sx={{ ml: 'auto', mr: 1, color: 'text.secondary' }}>
           {remaining <= 100 && `${remaining} left`}
         </Typography>
         <Button
           type="submit"
           variant="contained"
-          endIcon={<SendRounded />}
           loading={busy}
-          loadingPosition="end"
           disabled={!text.trim() && !image}
+          sx={{ px: 3 }}
         >
           Post
         </Button>

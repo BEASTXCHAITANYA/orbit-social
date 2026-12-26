@@ -34,6 +34,7 @@ const signup = async (username) => {
 const post = (token, { text, image } = {}) => {
   const form = new FormData();
   if (text) form.set('text', text);
+  if (image) form.set('width', '640');
   if (image) form.set('image', new Blob([image], { type: 'image/png' }), 'a.png');
   return call('POST', '/posts', { token, form });
 };
@@ -88,6 +89,7 @@ test('a post needs text or an image, and accepts either or both', async () => {
   assert.equal((await post(token, { text: 'both', image: PNG })).status, 201);
 
   const created = (await post(token, { image: PNG })).body.post;
+  assert.deepEqual([created.imageWidth, created.imageHeight], [640, null]);
   const image = await call('GET', created.imageUrl.replace('/api', ''));
   assert.equal(image.status, 200);
   assert.equal(image.headers.get('content-type'), 'image/png');

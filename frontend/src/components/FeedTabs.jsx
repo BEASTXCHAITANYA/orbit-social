@@ -6,7 +6,7 @@ export default function FeedTabs({ tabs, value, onChange }) {
     <Box
       role="group"
       aria-label="Filter posts"
-      sx={{ display: 'flex', gap: 1, overflowX: 'auto', scrollbarWidth: 'none', mx: -2, px: 2, py: 0.5 }}
+      sx={{ display: 'flex', gap: 1.25, overflowX: 'auto', scrollbarWidth: 'none', mx: -1.5, px: 1.5, py: 0.5 }}
     >
       {tabs.map((tab) => {
         const selected = tab.value === value;
@@ -18,7 +18,7 @@ export default function FeedTabs({ tabs, value, onChange }) {
             sx={{
               flexShrink: 0,
               px: 2,
-              height: 40,
+              height: 44,
               borderRadius: 999,
               fontSize: 14,
               fontWeight: 700,
@@ -26,7 +26,7 @@ export default function FeedTabs({ tabs, value, onChange }) {
               borderColor: selected ? 'primary.main' : 'divider',
               bgcolor: selected ? 'primary.main' : 'background.paper',
               color: selected ? '#fff' : 'text.secondary',
-              '&.Mui-focusVisible': { outline: '3px solid #ffcf3f' },
+              '&.Mui-focusVisible': { outlineOffset: -4, outlineColor: selected ? '#fff' : undefined },
             }}
           >
             {tab.label}
